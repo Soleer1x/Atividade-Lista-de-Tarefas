@@ -1,10 +1,15 @@
 const listaTarefas = document.getElementById("listaTarefas");
 const inputTarefa = document.getElementById("inputTarefa");
 const btnAdicionar = document.getElementById("btnAdicionar");
+const pesquisa = document.getElementById("pesquisa");
 
 let tarefas = [];
 
+// Adicionar tarefa
 btnAdicionar.addEventListener("click", adicionarTarefa);
+
+// Pesquisar tarefa
+pesquisa.addEventListener("input", renderizarTarefas);
 
 function adicionarTarefa() {
   const texto = inputTarefa.value.trim();
@@ -25,59 +30,76 @@ function adicionarTarefa() {
 }
 
 function renderizarTarefas() {
+
   listaTarefas.innerHTML = "";
 
-  tarefas.forEach((tarefa, index) => {
-    const li = document.createElement("li");
+  const termoPesquisa = pesquisa.value.toLowerCase();
 
-    const span = document.createElement("span");
-    span.textContent = tarefa.texto;
+  tarefas
+    .filter(tarefa =>
+      tarefa.texto.toLowerCase().includes(termoPesquisa)
+    )
+    .forEach((tarefa, index) => {
 
-    if (tarefa.realizada) {
-      span.classList.add("realizada");
-    }
+      const li = document.createElement("li");
 
-    const divAcoes = document.createElement("div");
-    divAcoes.classList.add("acoes");
+      // Texto da tarefa
+      const span = document.createElement("span");
+      span.textContent = tarefa.texto;
 
-    // Botão concluir
-    const btnConcluir = document.createElement("button");
-    btnConcluir.textContent = "✔";
-
-    btnConcluir.addEventListener("click", () => {
-      tarefa.realizada = !tarefa.realizada;
-      renderizarTarefas();
-    });
-
-    // Botão editar
-    const btnEditar = document.createElement("button");
-    btnEditar.textContent = "Editar";
-
-    btnEditar.addEventListener("click", () => {
-      const novoTexto = prompt("Editar tarefa:", tarefa.texto);
-
-      if (novoTexto !== null && novoTexto.trim() !== "") {
-        tarefa.texto = novoTexto;
-        renderizarTarefas();
+      if (tarefa.realizada) {
+        span.classList.add("realizada");
       }
+
+      // Div dos botões
+      const divAcoes = document.createElement("div");
+      divAcoes.classList.add("acoes");
+
+      // Botão concluir
+      const btnConcluir = document.createElement("button");
+      btnConcluir.textContent = "✔";
+
+      btnConcluir.addEventListener("click", () => {
+        tarefa.realizada = !tarefa.realizada;
+        renderizarTarefas();
+      });
+
+      // Botão editar
+      const btnEditar = document.createElement("button");
+      btnEditar.textContent = "Editar";
+
+      btnEditar.addEventListener("click", () => {
+
+        const novoTexto = prompt(
+          "Editar tarefa:",
+          tarefa.texto
+        );
+
+        if (novoTexto !== null && novoTexto.trim() !== "") {
+          tarefa.texto = novoTexto;
+          renderizarTarefas();
+        }
+      });
+
+      // Botão excluir
+      const btnExcluir = document.createElement("button");
+      btnExcluir.textContent = "Excluir";
+
+      btnExcluir.addEventListener("click", () => {
+        tarefas.splice(index, 1);
+        renderizarTarefas();
+      });
+
+      // Adicionando botões
+      divAcoes.appendChild(btnConcluir);
+      divAcoes.appendChild(btnEditar);
+      divAcoes.appendChild(btnExcluir);
+
+      // Adicionando elementos na li
+      li.appendChild(span);
+      li.appendChild(divAcoes);
+
+      // Adicionando na lista
+      listaTarefas.appendChild(li);
     });
-
-    // Botão excluir
-    const btnExcluir = document.createElement("button");
-    btnExcluir.textContent = "Excluir";
-
-    btnExcluir.addEventListener("click", () => {
-      tarefas.splice(index, 1);
-      renderizarTarefas();
-    });
-
-    divAcoes.appendChild(btnConcluir);
-    divAcoes.appendChild(btnEditar);
-    divAcoes.appendChild(btnExcluir);
-
-    li.appendChild(span);
-    li.appendChild(divAcoes);
-
-    listaTarefas.appendChild(li);
-  });
 }
